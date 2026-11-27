@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>順安國小｜大螢幕 QR Code 宣導看板</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root {
+    --bg-main: #070b14;
+    --bg-gradient: radial-gradient(circle at 50% 40%, #13213c 0%, #070b14 80%);
+    --panel-bg: rgba(255, 255, 255, 0.06);
+    --panel-border: rgba(255, 255, 255, 0.14);
+    --text-main: #f8fafc;
+    --text-sub: #94a3b8;
+    --accent: #38bdf8;
+    --url-bg: rgba(56, 189, 248, 0.12);
+    --url-border: rgba(56, 189, 248, 0.35);
+    --url-text: #7dd3fc;
+  }
+
+  body.light-mode {
+    --bg-main: #f1f5f9;
+    --bg-gradient: radial-gradient(circle at 50% 40%, #ffffff 0%, #e2e8f0 90%);
+    --panel-bg: rgba(15, 23, 42, 0.05);
+    --panel-border: rgba(15, 23, 42, 0.15);
+    --text-main: #0f172a;
+    --text-sub: #475569;
+    --accent: #0284c7;
+    --url-bg: rgba(2, 132, 199, 0.08);
+    --url-border: rgba(2, 132, 199, 0.35);
+    --url-text: #0369a1;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    background-image: var(--bg-gradient);
+    color: var(--text-main);
+    font-family: 'Segoe UI', 'Microsoft JhengHei', system-ui, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: all 0.3s ease;
+    overflow-x: hidden;
+  }
+
+  /* 頂部控制列 */
+  .top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.75rem;
+    gap: 12px;
+    z-index: 20;
+  }
+
+  .brand {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-sub);
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    color: var(--text-main);
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* 中央投影主舞台 */
+  .stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem 2rem;
+    text-align: center;
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .main-title {
+    font-size: clamp(1.8rem, 3.8vw, 3.2rem);
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    margin-bottom: 0.5rem;
+    line-height: 1.25;
+  }
+
+  .sub-desc {
+    font-size: clamp(1.05rem, 1.8vw, 1.45rem);
+    color: var(--text-sub);
+    margin-bottom: 1.8rem;
+    max-width: 800px;
+  }
+
+  /* QR Code 白色高對比安全框 */
+  .qr-frame {
+    background: #ffffff;
+    padding: 24px;
+    border-radius: 26px;
+    box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.55),
+                0 0 0 1px rgba(0, 0, 0, 0.08);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.8rem;
+    transition: transform 0.25s ease;
+  }
+
+  .qr-frame:hover {
+    transform: scale(1.02);
+  }
+
+  #qrcode img, #qrcode canvas {
+    display: block;
+  }
+
+  /* 超大網址顯示膠囊 */
+  .url-banner {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--url-bg);
+    border: 2px solid var(--url-border);
+    padding: 12px 26px;
+    border-radius: 16px;
+    max-width: 92vw;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .url-banner:hover {
+    transform: translateY(-2px);
+  }
+
+  .url-text {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: clamp(1.15rem, 2.3vw, 2rem);
+    font-weight: 700;
+    color: var(--url-text);
+    word-break: break-all;
+    letter-spacing: 0.5px;
+  }
+
+  /* 底部快速輸入與書籤列（投影時可按 H 隱藏） */
+  .control-dock {
+    background: var(--panel-bg);
+    border-top: 1px solid var(--panel-border);
+    backdrop-filter: blur(16px);
+    padding: 1.1rem 1.75rem;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+
+  .control-dock.hidden {
+    display: none;
+  }
+
+  .dock-inner {
+    max-width: 1150px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .input-row {
+    display: grid;
+    grid-template-columns: 1.2fr 1.8fr 1fr auto;
+    gap: 10px;
+  }
+
+  @media (max-width: 860px) {
+    .input-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .input-field {
+    background: rgba(15, 23, 42, 0.35);
+    border: 1px solid var(--panel-border);
+    color: var(--text-main);
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    outline: none;
+  }
+
+  body.light-mode .input-field {
+    background: #ffffff;
+  }
+
+  .input-field:focus {
+    border-color: var(--accent);
+  }
+
+  .dock-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .bookmarks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .bookmark-chip {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    color: var(--text-main);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .bookmark-chip:hover {
+    border-color: var(--accent);
+  }
+
+  .bookmark-del {
+    color: #ef4444;
+    font-weight: bold;
+    margin-left: 2px;
+    padding: 0 3px;
+  }
+
+  .size-slider {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.88rem;
+    color: var(--text-sub);
+  }
+
+  .toast {
+    position: fixed;
+    top: 72px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: #0f172a;
+    color: #fff;
+    border: 1px solid var(--accent);
+    padding: 8px 20px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s;
+    z-index: 100;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+  <!-- 頂部工具列 -->
+  <header class="top-bar">
+    <div class="brand">📱 順安國小｜大螢幕掃碼宣導看板</div>
+    <div class="toolbar-actions">
+      <button class="btn" id="toggleDockBtn" title="隱藏下方輸入框，畫面更乾淨 (快捷鍵 H)">👁️ 隱藏輸入列 (H)</button>
+      <button class="btn" id="themeBtn">☀️ 切換白底模式</button>
+      <button class="btn" id="downloadBtn">💾 下載 QR 圖檔</button>
+      <button class="btn" id="fullscreenBtn">⛶ 全螢幕 (F)</button>
+    </div>
+  </header>
+
+  <!-- 中央投影視覺區 -->
+  <main class="stage">
+    <h1 class="main-title" id="displayTitle">請拿起手機掃描 QR Code</h1>
+    <p class="sub-desc" id="displayDesc">開啟相機對準下方條碼，即可直接進入填報表單或活動頁面</p>
+
+    <div class="qr-frame">
+      <div id="qrcode"></div>
+    </div>
+
+    <div class="url-banner" id="urlBanner" title="點擊複製網址">
+      <span>🔗</span>
+      <span class="url-text" id="displayUrl">https://forms.gle/BAKSff2i9bKrAuWWA</span>
+    </div>
+  </main>
+
+  <!-- 底部快速設定與常用書籤 -->
+  <section class="control-dock" id="controlDock">
+    <div class="dock-inner">
+      <div class="input-row">
+        <input type="text" class="input-field" id="inputTitle" placeholder="宣導主標題（例：多元文化週才藝表演報名）" value="多元文化週學生才藝表演報名">
+        <input type="text" class="input-field" id="inputUrl" placeholder="貼上完整網址或文字..." value="https://forms.gle/BAKSff2i9bKrAuWWA">
+        <input type="text" class="input-field" id="inputDesc" placeholder="補充說明（例：12/11 截止，請導師協助轉發）" value="請使用手機相機掃描條碼填寫報名資料">
+        <button class="btn btn-primary" id="saveBookmarkBtn">⭐ 存為常用書籤</button>
+      </div>
+
+      <div class="dock-bottom">
+        <div class="bookmarks" id="bookmarkList">
+          <!-- 動態產生常用書籤 -->
+        </div>
+
+        <div class="size-slider">
+          <span>條碼大小：</span>
+          <input type="range" id="sizeRange" min="220" max="500" step="20" value="340">
+          <span id="sizeLabel">340px</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast">已複製網址！</div>
+
+<script>
+  const STORAGE_KEY = 'shunan_qr_bookmarks_v1';
+
+  // 預設常用書籤
+  const defaultBookmarks = [
+    {
+      title: '多元文化週學生才藝表演報名',
+      url: 'https://forms.gle/BAKSff2i9bKrAuWWA',
+      desc: '請使用手機相機掃描條碼填寫報名資料'
+    },
+    {
+      title: '順安國小數位工具中控台',
+      url: 'https://apple12345000-bot.github.io/tools/',
+      desc: '活動抽獎系統、舞台計時器與行政宣導工具集'
+    }
+  ];
+
+  let bookmarks = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultBookmarks;
+  let qrSize = 340;
+  let qrInstance = null;
+
+  // DOM 參照
+  const inputTitle = document.getElementById('inputTitle');
+  const inputUrl = document.getElementById('inputUrl');
+  const inputDesc = document.getElementById('inputDesc');
+  const displayTitle = document.getElementById('displayTitle');
+  const displayUrl = document.getElementById('displayUrl');
+  const displayDesc = document.getElementById('displayDesc');
+  const qrContainer = document.getElementById('qrcode');
+  const sizeRange = document.getElementById('sizeRange');
+  const sizeLabel = document.getElementById('sizeLabel');
+  const bookmarkList = document.getElementById('bookmarkList');
+  const controlDock = document.getElementById('controlDock');
+  const toggleDockBtn = document.getElementById('toggleDockBtn');
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  // 重新繪製 QR Code 與文字
+  function renderBoard() {
+    const titleVal = inputTitle.value.trim() || '請掃描下方 QR Code';
+    const urlVal = inputUrl.value.trim() || 'https://www.ilc.edu.tw';
+    const descVal = inputDesc.value.trim();
+
+    displayTitle.textContent = titleVal;
+    displayUrl.textContent = urlVal;
+    displayDesc.textContent = descVal;
+    displayDesc.style.display = descVal ? 'block' : 'none';
+
+    qrContainer.innerHTML = '';
+    qrInstance = new QRCode(qrContainer, {
+      text: urlVal,
+      width: qrSize,
+      height: qrSize,
+      colorDark: '#000000',
+      colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  }
+
+  // 渲染書籤按鈕
+  function renderBookmarks() {
+    bookmarkList.innerHTML = '<span style="font-size:0.85rem; color:var(--text-sub);">常用快速切換：</span>';
+    bookmarks.forEach((item, idx) => {
+      const chip = document.createElement('div');
+      chip.className = 'bookmark-chip';
+      chip.innerHTML = `<span>${item.title}</span><span class="bookmark-del" title="刪除此書籤">×</span>`;
+      
+      chip.addEventListener('click', (e) => {
+        if (e.target.classList.contains('bookmark-del')) {
+          bookmarks.splice(idx, 1);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(bookmarks));
+          renderBookmarks();
+          return;
+        }
+        inputTitle.value = item.title;
+        inputUrl.value = item.url;
+        inputDesc.value = item.desc || '';
+        renderBoard();
+      });
+
+      bookmarkList.appendChild(chip);
+    });
+  }
+
+  // 即時輸入更新
+  [inputTitle, inputUrl, inputDesc].forEach(el => {
+    el.addEventListener('input', renderBoard);
+  });
+
+  // 調整大小滑桿
+  sizeRange.addEventListener('input', (e) => {
+    qrSize = parseInt(e.target.value, 10);
+    sizeLabel.textContent = `${qrSize}px`;
+    renderBoard();
+  });
+
+  // 儲存書籤
+  document.getElementById('saveBookmarkBtn').addEventListener('click', () => {
+    const title = inputTitle.value.trim();
+    const url = inputUrl.value.trim();
+    if (!title || !url) {
+      showToast('⚠️ 請先輸入標題與網址再儲存');
+      return;
+    }
+    bookmarks.unshift({ title, url, desc: inputDesc.value.trim() });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(bookmarks));
+    renderBookmarks();
+    showToast('⭐ 已加入常用書籤！');
+  });
+
+  // 點擊網址膠囊複製
+  document.getElementById('urlBanner').addEventListener('click', () => {
+    navigator.clipboard.writeText(displayUrl.textContent).then(() => {
+      showToast('✅ 已複製網址到剪貼簿');
+    });
+  });
+
+  // 深淺色模式切換
+  const themeBtn = document.getElementById('themeBtn');
+  themeBtn.addEventListener('click', () => {
+    document.body.classList.toggle('light-mode');
+    const isLight = document.body.classList.contains('light-mode');
+    themeBtn.textContent = isLight ? '🌙 切換深色模式' : '☀️ 切換白底模式';
+  });
+
+  // 下載 QR Code 圖檔（含白邊）
+  document.getElementById('downloadBtn').addEventListener('click', () => {
+    const srcCanvas = qrContainer.querySelector('canvas');
+    if (!srcCanvas) return;
+
+    const pad = 28;
+    const outCanvas = document.createElement('canvas');
+    outCanvas.width = srcCanvas.width + pad * 2;
+    outCanvas.height = srcCanvas.height + pad * 2;
+    const ctx = outCanvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+    ctx.drawImage(srcCanvas, pad, pad);
+
+    const link = document.createElement('a');
+    link.download = `QR_${displayTitle.textContent.slice(0, 15)}.png`;
+    link.href = outCanvas.toDataURL('image/png');
+    link.click();
+    showToast('💾 已下載高清 QR Code 圖檔');
+  });
+
+  // 隱藏/顯示底部控制列
+  function toggleDock() {
+    controlDock.classList.toggle('hidden');
+    const isHidden = controlDock.classList.contains('hidden');
+    toggleDockBtn.textContent = isHidden ? '👁️ 顯示輸入列 (H)' : '👁️ 隱藏輸入列 (H)';
+  }
+  toggleDockBtn.addEventListener('click', toggleDock);
+
+  // 全螢幕切換
+  function toggleFullScreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+  document.getElementById('fullscreenBtn').addEventListener('click', toggleFullScreen);
+
+  // 快捷鍵
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.key.toLowerCase() === 'h') toggleDock();
+    if (e.key.toLowerCase() === 'f') toggleFullScreen();
+  });
+
+  // 初始化
+  renderBookmarks();
+  renderBoard();
+</script>
+</body>
+</html>
