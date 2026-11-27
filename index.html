@@ -16,7 +16,6 @@
     --accent-blue: #38bdf8;
     --accent-gold: #fbbf24;
     --accent-emerald: #34d399;
-    --accent-rose: #fb7185;
   }
 
   * {
@@ -36,7 +35,6 @@
     position: relative;
   }
 
-  /* 背景動態光暈與網格 */
   .bg-grid {
     position: fixed;
     inset: 0;
@@ -57,29 +55,14 @@
     animation: floatOrb 14s ease-in-out infinite alternate;
   }
 
-  .orb-1 {
-    width: 480px;
-    height: 480px;
-    background: #0284c7;
-    top: -120px;
-    left: 10%;
-  }
-
-  .orb-2 {
-    width: 420px;
-    height: 420px;
-    background: #be123c;
-    bottom: -100px;
-    right: 8%;
-    animation-delay: -5s;
-  }
+  .orb-1 { width: 480px; height: 480px; background: #0284c7; top: -120px; left: 10%; }
+  .orb-2 { width: 420px; height: 420px; background: #be123c; bottom: -100px; right: 8%; animation-delay: -5s; }
 
   @keyframes floatOrb {
     0% { transform: translate(0, 0) scale(1); }
     100% { transform: translate(40px, 30px) scale(1.1); }
   }
 
-  /* 主容器 */
   .container {
     width: 100%;
     max-width: 1120px;
@@ -90,13 +73,12 @@
     flex-direction: column;
   }
 
-  /* 頂部標題區 */
   header {
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
-    margin-bottom: 3rem;
+    margin-bottom: 2.5rem;
   }
 
   .school-pill {
@@ -127,11 +109,10 @@
   .subtitle {
     color: var(--text-secondary);
     font-size: 1.05rem;
-    max-width: 560px;
+    max-width: 580px;
     line-height: 1.6;
   }
 
-  /* 搜尋與狀態列 */
   .toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -163,21 +144,24 @@
     outline: none;
   }
 
-  .search-box input::placeholder {
-    color: #64748b;
+  .search-box input::placeholder { color: #64748b; }
+
+  .status-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
   }
 
-  .clock-badge {
+  .badge-pill {
     font-variant-numeric: tabular-nums;
-    font-size: 0.92rem;
+    font-size: 0.88rem;
     color: var(--text-secondary);
     background: rgba(255, 255, 255, 0.05);
-    padding: 6px 14px;
+    padding: 6px 12px;
     border-radius: 10px;
     border: 1px solid rgba(255, 255, 255, 0.08);
   }
 
-  /* 卡片網格 */
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -198,18 +182,15 @@
                 border-color 0.28s ease, 
                 background 0.28s ease,
                 box-shadow 0.28s ease;
-    overflow: hidden;
   }
 
   .card:hover {
     transform: translateY(-6px);
     background: var(--card-hover);
     border-color: var(--border-glow);
-    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.6), 
-                0 0 24px rgba(56, 189, 248, 0.12);
+    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.6), 0 0 24px rgba(56, 189, 248, 0.12);
   }
 
-  /* 主推正式版特殊金邊高亮 */
   .card.featured {
     border-color: rgba(251, 191, 36, 0.45);
     background: linear-gradient(145deg, rgba(251, 191, 36, 0.07) 0%, rgba(255, 255, 255, 0.03) 100%);
@@ -217,8 +198,7 @@
 
   .card.featured:hover {
     border-color: rgba(251, 191, 36, 0.85);
-    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.65), 
-                0 0 28px rgba(251, 191, 36, 0.18);
+    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.65), 0 0 28px rgba(251, 191, 36, 0.18);
   }
 
   .card-top {
@@ -248,51 +228,16 @@
     letter-spacing: 0.5px;
   }
 
-  .tag-gold {
-    background: rgba(251, 191, 36, 0.18);
-    color: var(--accent-gold);
-    border: 1px solid rgba(251, 191, 36, 0.35);
-  }
+  .tag-gold { background: rgba(251, 191, 36, 0.18); color: var(--accent-gold); border: 1px solid rgba(251, 191, 36, 0.35); }
+  .tag-blue { background: rgba(56, 189, 248, 0.15); color: var(--accent-blue); border: 1px solid rgba(56, 189, 248, 0.3); }
+  .tag-emerald { background: rgba(52, 211, 153, 0.15); color: var(--accent-emerald); border: 1px solid rgba(52, 211, 153, 0.3); }
+  .tag-muted { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.25); }
 
-  .tag-blue {
-    background: rgba(56, 189, 248, 0.15);
-    color: var(--accent-blue);
-    border: 1px solid rgba(56, 189, 248, 0.3);
-  }
+  .card-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 0.6rem; color: #fff; }
+  .card-desc { font-size: 0.94rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 1.4rem; }
+  .file-name { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.8rem; color: #64748b; margin-bottom: 1.1rem; display: block; }
 
-  .tag-muted {
-    background: rgba(148, 163, 184, 0.14);
-    color: #cbd5e1;
-    border: 1px solid rgba(148, 163, 184, 0.25);
-  }
-
-  .card-title {
-    font-size: 1.32rem;
-    font-weight: 700;
-    margin-bottom: 0.6rem;
-    color: #fff;
-  }
-
-  .card-desc {
-    font-size: 0.94rem;
-    color: var(--text-secondary);
-    line-height: 1.6;
-    margin-bottom: 1.5rem;
-  }
-
-  .file-name {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.8rem;
-    color: #64748b;
-    margin-bottom: 1.1rem;
-    display: block;
-  }
-
-  .card-actions {
-    display: flex;
-    gap: 10px;
-    margin-top: auto;
-  }
+  .card-actions { display: flex; gap: 10px; margin-top: auto; }
 
   .btn-launch {
     flex: 1;
@@ -307,19 +252,9 @@
     transition: all 0.2s;
   }
 
-  .btn-launch:hover {
-    background: var(--accent-blue);
-    color: #04101f;
-  }
-
-  .card.featured .btn-launch {
-    background: linear-gradient(135deg, #fde047, #f59e0b);
-    color: #1c1917;
-  }
-
-  .card.featured .btn-launch:hover {
-    filter: brightness(1.08);
-  }
+  .btn-launch:hover { background: var(--accent-blue); color: #04101f; }
+  .card.featured .btn-launch { background: linear-gradient(135deg, #fde047, #f59e0b); color: #1c1917; }
+  .card.featured .btn-launch:hover { filter: brightness(1.08); }
 
   .btn-copy {
     background: rgba(255, 255, 255, 0.06);
@@ -330,24 +265,20 @@
     cursor: pointer;
     font-size: 0.9rem;
     transition: all 0.2s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
   }
 
-  .btn-copy:hover {
-    background: rgba(255, 255, 255, 0.15);
-    border-color: rgba(255, 255, 255, 0.3);
-  }
+  .btn-copy:hover { background: rgba(255, 255, 255, 0.15); }
 
-  footer {
+  .loading-state {
+    grid-column: 1 / -1;
     text-align: center;
-    padding: 2rem 1rem 1rem;
-    color: #475569;
-    font-size: 0.85rem;
+    padding: 3rem;
+    color: var(--text-secondary);
+    font-size: 1.05rem;
   }
 
-  /* 提示氣泡 */
+  footer { text-align: center; padding: 2rem 1rem 1rem; color: #475569; font-size: 0.85rem; }
+
   .toast {
     position: fixed;
     bottom: 28px;
@@ -367,10 +298,7 @@
     z-index: 99;
   }
 
-  .toast.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
@@ -381,103 +309,85 @@
 
   <div class="container">
     <header>
-      <div class="school-pill">🏫 宜蘭縣立順安國小 · 活動與舞台中控台</div>
-      <h1>校園數位工具箱</h1>
-      <p class="subtitle">專為全校集會、築夢館舞台活動與班級互動設計的免安裝網頁工具集，支援 F11 全螢幕投影與離線快取。</p>
+      <div class="school-pill">🏫 宜蘭縣立順安國小 · 自動偵測數位中控台</div>
+      <h1>校園行政與舞台工具箱</h1>
+      <p class="subtitle">自動掃描倉庫內所有網頁工具，免更新中控台即可隨傳隨用，支援 F11 全螢幕投影。</p>
     </header>
 
     <div class="toolbar">
       <div class="search-box">
         <span>🔍</span>
-        <input type="text" id="searchInput" placeholder="搜尋工具名稱、用途或檔名（例如：抽獎、計時）...">
+        <input type="text" id="searchInput" placeholder="搜尋工具名稱、用途或檔名...">
       </div>
-      <div class="clock-badge" id="liveClock">載入時間中...</div>
+      <div class="status-group">
+        <span class="badge-pill" id="toolCount">掃描工具中...</span>
+        <span class="badge-pill" id="liveClock">🕒 --:--:--</span>
+      </div>
     </div>
 
     <main class="grid" id="toolGrid">
-      <!-- 1. 正式版聖誕抽獎 -->
-      <article class="card featured" data-keywords="抽獎 聖誕 2026 正式 xmas lottery">
-        <div>
-          <div class="card-top">
-            <div class="icon-wrap">🎄</div>
-            <span class="tag tag-gold">★ 活動正式版</span>
-          </div>
-          <h2 class="card-title">2026 聖誕全校抽獎系統</h2>
-          <p class="card-desc">12/23 活動中心築夢館專用正式版。支援 Excel 批次匯入全校名單、防重複中獎、多輪獎項設定與舞台慶祝特效。</p>
-          <span class="file-name">📄 xmas-lottery2026.html</span>
-        </div>
-        <div class="card-actions">
-          <a href="./xmas-lottery2026.html" target="_blank" class="btn-launch">啟動正式版 ↗</a>
-          <button class="btn-copy" onclick="copyUrl('xmas-lottery2026.html')" title="複製完整網址">🔗 複製</button>
-        </div>
-      </article>
-
-      <!-- 2. 舞台表演計時器 -->
-      <article class="card" data-keywords="計時器 倒數 才藝表演 舞台 timer">
-        <div>
-          <div class="card-top">
-            <div class="icon-wrap">⏱️</div>
-            <span class="tag tag-blue">舞台控場</span>
-          </div>
-          <h2 class="card-title">舞台表演倒數計時器</h2>
-          <p class="card-desc">超大高對比倒數看板，支援 30 秒黃燈叮聲提醒、最後 10 秒紅光閃爍、超時正數計時與鍵盤盲操快捷鍵。</p>
-          <span class="file-name">📄 timer.html</span>
-        </div>
-        <div class="card-actions">
-          <a href="./timer.html" target="_blank" class="btn-launch">開啟計時器 ↗</a>
-          <button class="btn-copy" onclick="copyUrl('timer.html')" title="複製完整網址">🔗 複製</button>
-        </div>
-      </article>
-
-      <!-- 3. 初版聖誕抽獎（備用） -->
-      <article class="card" data-keywords="抽獎 測試 初版 christmas lottery">
-        <div>
-          <div class="card-top">
-            <div class="icon-wrap">🎁</div>
-            <span class="tag tag-muted">測試 / 備用版</span>
-          </div>
-          <h2 class="card-title">聖誕星光球抽獎（初版）</h2>
-          <p class="card-desc">3D 旋轉星光名單球體初版原型，保留作為備援或單純單輪抽獎測試使用。</p>
-          <span class="file-name">📄 christmas-lottery.html</span>
-        </div>
-        <div class="card-actions">
-          <a href="./christmas-lottery.html" target="_blank" class="btn-launch">開啟備用版 ↗</a>
-          <button class="btn-copy" onclick="copyUrl('christmas-lottery.html')" title="複製完整網址">🔗 複製</button>
-        </div>
-      </article>
+      <div class="loading-state">🔄 正在自動掃描倉庫中的網頁工具...</div>
     </main>
   </div>
 
   <footer>
-    Shun'an Elementary School · Web Tool Hub &nbsp;|&nbsp; 按 F11 可切換瀏覽器全螢幕投影
+    Shun'an Elementary School · Auto-Sync Web Tool Hub &nbsp;|&nbsp; 按 F11 切換全螢幕投影
   </footer>
 
   <div class="toast" id="toast">已複製工具連結！</div>
 
 <script>
-  // 即時數位時鐘（方便活動現場對時）
+  // GitHub 倉庫設定（自動從網址判斷，若在本機測試則預設抓 apple12345000-bot/tools）
+  const GITHUB_USER = 'apple12345000-bot';
+  const REPO_NAME = window.location.pathname.split('/').filter(Boolean)[0] || 'tools';
+
+  // 已知工具的美化設定檔（未來新增的檔案就算不在這裡，也會自動抓取標題並套用預設卡片）
+  const TOOL_META = {
+    'xmas-lottery2026.html': {
+      icon: '🎄',
+      tag: '★ 活動正式版',
+      tagClass: 'tag-gold',
+      featured: true,
+      order: 1,
+      desc: '12/23 活動中心築夢館專用正式版。支援 Excel 批次匯入全校名單、防重複中獎、多輪獎項與慶祝特效。'
+    },
+    'qr-board.html': {
+      icon: '📱',
+      tag: '朝會 / 宣導必備',
+      tagClass: 'tag-emerald',
+      featured: false,
+      order: 2,
+      desc: '大螢幕高對比 QR Code 與超大短網址看板，支援深淺色切換、常用表單書籤與下載高清圖檔。'
+    },
+    'timer.html': {
+      icon: '⏱️',
+      tag: '舞台控場',
+      tagClass: 'tag-blue',
+      featured: false,
+      order: 3,
+      desc: '超大高對比倒數看板，支援 30 秒黃燈叮聲提醒、最後 10 秒紅光閃爍、超時正數計時與鍵盤快捷鍵。'
+    },
+    'christmas-lottery.html': {
+      icon: '🎁',
+      tag: '測試 / 備用版',
+      tagClass: 'tag-muted',
+      featured: false,
+      order: 99,
+      desc: '3D 旋轉星光名單球體初版原型，保留作為備援或單純單輪抽獎測試使用。'
+    }
+  };
+
+  // 即時時鐘
   function updateClock() {
     const now = new Date();
     const dateStr = now.toLocaleDateString('zh-TW', { month: '2-digit', day: '2-digit', weekday: 'short' });
     const timeStr = now.toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    document.getElementById('liveClock').textContent = `📅 ${dateStr}  🕒 ${timeStr}`;
+    document.getElementById('liveClock').textContent = `📅 ${dateStr} 🕒 ${timeStr}`;
   }
   setInterval(updateClock, 1000);
   updateClock();
 
-  // 即時搜尋過濾（未來工具變多時很好用）
-  const searchInput = document.getElementById('searchInput');
-  const cards = document.querySelectorAll('.card');
-
-  searchInput.addEventListener('input', (e) => {
-    const q = e.target.value.trim().toLowerCase();
-    cards.forEach(card => {
-      const text = (card.innerText + ' ' + card.dataset.keywords).toLowerCase();
-      card.style.display = text.includes(q) ? 'flex' : 'none';
-    });
-  });
-
-  // 複製完整網址功能
+  // 複製完整網址
   function copyUrl(fileName) {
     const fullUrl = new URL(fileName, window.location.href).href;
     navigator.clipboard.writeText(fullUrl).then(() => {
@@ -487,6 +397,105 @@
       setTimeout(() => toast.classList.remove('show'), 2200);
     });
   }
+
+  // 讀取單一網頁的 <title> 標籤
+  async function fetchPageTitle(fileName) {
+    try {
+      const res = await fetch(`./${fileName}`);
+      const html = await res.text();
+      const match = html.match(/<title>(.*?)<\/title>/i);
+      if (match && match[1]) {
+        return match[1].replace('順安國小｜', '').trim();
+      }
+    } catch (e) {}
+    return fileName.replace('.html', '');
+  }
+
+  // 自動掃描 GitHub 倉庫並建立卡片
+  async function loadToolsAutomatically() {
+    const grid = document.getElementById('toolGrid');
+    const countBadge = document.getElementById('toolCount');
+
+    try {
+      const apiUrl = `https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/contents/`;
+      const response = await fetch(apiUrl);
+      if (!response.ok) throw new Error('API 讀取失敗');
+
+      const files = await response.json();
+      // 過濾出除了 index.html 以外的所有 .html 檔
+      const htmlFiles = files.filter(f => f.type === 'file' && f.name.endsWith('.html') && f.name !== 'index.html');
+
+      if (htmlFiles.length === 0) {
+        grid.innerHTML = '<div class="loading-state">目前倉庫內尚無其他工具網頁。</div>';
+        countBadge.textContent = '共 0 項工具';
+        return;
+      }
+
+      // 並行取得每個檔案的網頁標題與美化資訊
+      const toolItems = await Promise.all(htmlFiles.map(async (file) => {
+        const meta = TOOL_META[file.name] || {};
+        const autoTitle = await fetchPageTitle(file.name);
+        return {
+          fileName: file.name,
+          title: meta.title || autoTitle,
+          icon: meta.icon || '🧰',
+          tag: meta.tag || '自動偵測工具',
+          tagClass: meta.tagClass || 'tag-blue',
+          featured: meta.featured || false,
+          order: meta.order || 50,
+          desc: meta.desc || `點擊啟動 ${autoTitle} 網頁工具（支援全螢幕投影與離線使用）。`
+        };
+      }));
+
+      // 依照優先順序排序（正式版排最前面，新檔案排中間，舊備用排最後）
+      toolItems.sort((a, b) => a.order - b.order);
+
+      grid.innerHTML = '';
+      toolItems.forEach(item => {
+        const card = document.createElement('article');
+        card.className = `card ${item.featured ? 'featured' : ''}`;
+        card.dataset.keywords = `${item.title} ${item.fileName} ${item.desc}`.toLowerCase();
+
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <div class="icon-wrap">${item.icon}</div>
+              <span class="tag ${item.tagClass}">${item.tag}</span>
+            </div>
+            <h2 class="card-title">${item.title}</h2>
+            <p class="card-desc">${item.desc}</p>
+            <span class="file-name">📄 ${item.fileName}</span>
+          </div>
+          <div class="card-actions">
+            <a href="./${item.fileName}" target="_blank" class="btn-launch">${item.featured ? '啟動正式版 ↗' : '開啟工具 ↗'}</a>
+            <button class="btn-copy" onclick="copyUrl('${item.fileName}')" title="複製完整網址">🔗 複製</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      countBadge.textContent = `📦 共 ${toolItems.length} 項工具`;
+
+    } catch (error) {
+      grid.innerHTML = `
+        <div class="loading-state">
+          ⚠️ 無法連線至 GitHub API 自動掃描（可能是離線狀態或達到每小時 60 次查詢上限）。<br>
+          <small style="color:#64748b; display:block; margin-top:8px;">請確認網路連線，或直接輸入工具網址開啟。</small>
+        </div>`;
+      countBadge.textContent = '離線 / API 受限';
+    }
+  }
+
+  // 即時搜尋過濾
+  document.getElementById('searchInput').addEventListener('input', (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    document.querySelectorAll('.card').forEach(card => {
+      card.style.display = card.dataset.keywords.includes(q) ? 'flex' : 'none';
+    });
+  });
+
+  // 啟動自動掃描
+  loadToolsAutomatically();
 </script>
 </body>
 </html>
