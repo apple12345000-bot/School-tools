@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>舞台活動倒數計時器</title>
+<style>
+  :root {
+    --bg-color: #090d16;
+    --panel-bg: rgba(255, 255, 255, 0.06);
+    --text-main: #f8fafc;
+    --accent-normal: #38bdf8;
+    --accent-warn: #facc15;
+    --accent-danger: #ef4444;
+    --accent-overtime: #ff2a55;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  body {
+    background-color: var(--bg-color);
+    background-image: radial-gradient(circle at 50% 45%, #162238 0%, #090d16 75%);
+    color: var(--text-main);
+    font-family: 'Segoe UI', 'Microsoft JhengHei', system-ui, sans-serif;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2rem;
+    overflow: hidden;
+    transition: background-color 0.3s ease;
+  }
+
+  body.time-up-flash {
+    animation: bgFlash 0.8s infinite alternate;
+  }
+
+  @keyframes bgFlash {
+    from { background-color: #090d16; }
+    to { background-color: #3b0712; }
+  }
+
+  /* 頂部列：標題與工具按鈕 */
+  .top-bar {
+    width: 100%;
+    max-width: 1400px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 10;
+  }
+
+  .event-title {
+    font-size: clamp(1.4rem, 2.5vw, 2.2rem);
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #cbd5e1;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 6px 12px;
+    outline: none;
+    transition: all 0.2s;
+    min-width: 300px;
+  }
+
+  .event-title:hover, .event-title:focus {
+    border-color: rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+  }
+
+  .top-controls {
+    display: flex;
+    gap: 10px;
+  }
+
+  .icon-btn {
+    background: var(--panel-bg);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #e2e8f0;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .icon-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+    transform: translateY(-1px);
+  }
+
+  /* 中央巨型計時區 */
+  .timer-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    position: relative;
+  }
+
+  .status-badge {
+    font-size: clamp(1rem, 1.8vw, 1.5rem);
+    font-weight: 600;
+    letter-spacing: 4px;
+    padding: 6px 20px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--accent-normal);
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+    transition: all 0.3s;
+  }
+
+  .status-badge.warn {
+    background: rgba(250, 204, 21, 0.18);
+    color: var(--accent-warn);
+  }
+
+  .status-badge.danger {
+    background: rgba(239, 68, 68, 0.2);
+    color: var(--accent-danger);
+  }
+
+  .status-badge.overtime {
+    background: rgba(255, 42, 85, 0.25);
+    color: var(--accent-overtime);
+  }
+
+  .timer-display {
+    font-size: clamp(7rem, 24vw, 22rem);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    letter-spacing: -4px;
+    color: var(--text-main);
+    text-shadow: 0 0 40px rgba(56, 189, 248, 0.25);
+    cursor: pointer;
+    transition: color 0.3s ease, text-shadow 0.3s ease;
+  }
+
+  .timer-display.warn {
+    color: var(--accent-warn);
+    text-shadow: 0 0 50px rgba(250, 204, 21, 0.4);
+  }
+
+  .timer-display.danger {
+    color: var(--accent-danger);
+    text-shadow: 0 0 60px rgba(239, 68, 68, 0.6);
+    animation: pulseScale 1s infinite;
+  }
+
+  .timer-display.overtime {
+    color: var(--accent-overtime);
+    text-shadow: 0 0 60px rgba(255, 42, 85, 0.7);
+  }
+
+  @keyframes pulseScale {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+  }
+
+  /* 進度條 */
+  .progress-wrapper {
+    width: 80%;
+    max-width: 1000px;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 2rem;
+  }
+
+  .progress-bar {
+    height: 100%;
+    width: 100%;
+    background: var(--accent-normal);
+    transition: width 0.25s linear, background-color 0.3s ease;
+  }
+
+  /* 底部控制區 */
+  .bottom-controls {
+    width: 100%;
+    max-width: 1100px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.2rem;
+    z-index: 10;
+  }
+
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .preset-btn {
+    background: var(--panel-bg);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #cbd5e1;
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .preset-btn:hover, .preset-btn.active {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: var(--accent-normal);
+    color: #fff;
+  }
+
+  .main-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    border: none;
+    color: white;
+    padding: 16px 48px;
+    font-size: 1.4rem;
+    font-weight: 700;
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 8px 25px rgba(37, 99, 235, 0.4);
+    transition: all 0.2s;
+    min-width: 180px;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(37, 99, 235, 0.55);
+  }
+
+  .btn-primary.running {
+    background: linear-gradient(135deg, #d97706, #ea580c);
+    box-shadow: 0 8px 25px rgba(234, 88, 12, 0.4);
+  }
+
+  .btn-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #f8fafc;
+    padding: 16px 28px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .hint-text {
+    font-size: 0.85rem;
+    color: #64748b;
+  }
+
+  /* 自訂時間彈窗 */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(6px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+  }
+
+  .modal-overlay.show {
+    display: flex;
+  }
+
+  .modal-box {
+    background: #1e293b;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    padding: 2rem;
+    border-radius: 18px;
+    width: 90%;
+    max-width: 380px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  }
+
+  .modal-box h3 {
+    margin-bottom: 1.5rem;
+    font-size: 1.3rem;
+  }
+
+  .time-inputs {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+
+  .time-inputs input {
+    width: 90px;
+    padding: 12px;
+    font-size: 2rem;
+    font-weight: 700;
+    text-align: center;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    color: #fff;
+  }
+
+  .time-inputs span {
+    font-size: 2rem;
+    font-weight: 700;
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+  }
+</style>
+</head>
+<body>
+
+  <!-- 頂部標題與功能鈕 -->
+  <div class="top-bar">
+    <div class="event-title" contenteditable="true" spellcheck="false" title="點擊可直接修改節目名稱">
+      🎭 舞台表演計時（點擊修改標題）
+    </div>
+    <div class="top-controls">
+      <button class="icon-btn" id="soundToggle" title="切換提示音效">🔊 音效：開</button>
+      <button class="icon-btn" id="overtimeToggle" title="時間到後是否繼續計算超時">⏱️ 超時正數：開</button>
+      <button class="icon-btn" id="fullscreenBtn" title="切換全螢幕 (快捷鍵 F)">⛶ 全螢幕</button>
+    </div>
+  </div>
+
+  <!-- 中央計時舞台 -->
+  <div class="timer-container">
+    <div class="status-badge" id="statusBadge">準備就緒</div>
+    <div class="timer-display" id="timerDisplay" title="點擊可自訂分秒">03:00</div>
+    <div class="progress-wrapper">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+  </div>
+
+  <!-- 底部預設與控制鈕 -->
+  <div class="bottom-controls">
+    <div class="presets">
+      <button class="preset-btn" data-sec="60">1 分鐘</button>
+      <button class="preset-btn" data-sec="90">1 分 30 秒</button>
+      <button class="preset-btn" data-sec="120">2 分鐘</button>
+      <button class="preset-btn active" data-sec="180">3 分鐘</button>
+      <button class="preset-btn" data-sec="240">4 分鐘</button>
+      <button class="preset-btn" data-sec="300">5 分鐘</button>
+      <button class="preset-btn" id="customTimeBtn">⚙️ 自訂時間</button>
+    </div>
+
+    <div class="main-actions">
+      <button class="btn-primary" id="startPauseBtn">▶ 開始計時</button>
+      <button class="btn-secondary" id="resetBtn">↺ 重置</button>
+    </div>
+
+    <div class="hint-text">
+      快捷鍵：空白鍵 (開始/暫停) ｜ R (重置) ｜ F (全螢幕) ｜ 點擊時間數字可自訂分秒
+    </div>
+  </div>
+
+  <!-- 自訂時間設定彈窗 -->
+  <div class="modal-overlay" id="customModal">
+    <div class="modal-box">
+      <h3>設定倒數時間</h3>
+      <div class="time-inputs">
+        <div>
+          <input type="number" id="inputMin" min="0" max="99" value="3">
+          <div style="font-size:0.8rem; color:#94a3b8; margin-top:4px;">分</div>
+        </div>
+        <span>:</span>
+        <div>
+          <input type="number" id="inputSec" min="0" max="59" value="0">
+          <div style="font-size:0.8rem; color:#94a3b8; margin-top:4px;">秒</div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" style="padding:10px 20px; font-size:1rem;" id="cancelModalBtn">取消</button>
+        <button class="btn-primary" style="padding:10px 24px; font-size:1rem; min-width:auto;" id="confirmTimeBtn">確定</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // 核心狀態變數
+  let totalSeconds = 180;
+  let remainingSeconds = 180;
+  let timerInterval = null;
+  let isRunning = false;
+  let soundEnabled = true;
+  let countOvertime = true;
+
+  // DOM 元素
+  const timerDisplay = document.getElementById('timerDisplay');
+  const statusBadge = document.getElementById('statusBadge');
+  const progressBar = document.getElementById('progressBar');
+  const startPauseBtn = document.getElementById('startPauseBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const soundToggle = document.getElementById('soundToggle');
+  const overtimeToggle = document.getElementById('overtimeToggle');
+  const fullscreenBtn = document.getElementById('fullscreenBtn');
+  const presetBtns = document.querySelectorAll('.preset-btn[data-sec]');
+  const customTimeBtn = document.getElementById('customTimeBtn');
+  const customModal = document.getElementById('customModal');
+  const inputMin = document.getElementById('inputMin');
+  const inputSec = document.getElementById('inputSec');
+  const confirmTimeBtn = document.getElementById('confirmTimeBtn');
+  const cancelModalBtn = document.getElementById('cancelModalBtn');
+
+  // Web Audio API 合成提示音
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let audioCtx = null;
+
+  function playTone(freq, duration, type = 'sine', delay = 0) {
+    if (!soundEnabled) return;
+    if (!audioCtx) audioCtx = new AudioCtx();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+
+    gain.gain.setValueAtTime(0.25, audioCtx.currentTime + delay);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(audioCtx.currentTime + delay);
+    osc.stop(audioCtx.currentTime + delay + duration);
+  }
+
+  // 30秒提醒叮聲
+  function playWarnSound() {
+    playTone(880, 0.4, 'sine', 0);
+  }
+
+  // 最後5秒滴答聲
+  function playTickSound() {
+    playTone(660, 0.12, 'triangle', 0);
+  }
+
+  // 時間到鈴響 (兩短一長)
+  function playTimeUpSound() {
+    playTone(987.77, 0.18, 'sine', 0);
+    playTone(987.77, 0.18, 'sine', 0.25);
+    playTone(1318.51, 0.8, 'sine', 0.5);
+  }
+
+  // 格式化顯示時間
+  function formatTime(sec) {
+    const isNegative = sec < 0;
+    const absSec = Math.abs(sec);
+    const m = Math.floor(absSec / 60).toString().padStart(2, '0');
+    const s = (absSec % 60).toString().padStart(2, '0');
+    return (isNegative ? '+' : '') + `${m}:${s}`;
+  }
+
+  // 更新畫面視覺狀態
+  function updateUI() {
+    timerDisplay.textContent = formatTime(remainingSeconds);
+
+    // 清除狀態樣式
+    timerDisplay.classList.remove('warn', 'danger', 'overtime');
+    statusBadge.classList.remove('warn', 'danger', 'overtime');
+    document.body.classList.remove('time-up-flash');
+
+    // 計算進度條
+    const pct = totalSeconds > 0 ? Math.max(0, (remainingSeconds / totalSeconds) * 100) : 0;
+    progressBar.style.width = `${pct}%`;
+
+    if (remainingSeconds < 0) {
+      // 超時階段
+      timerDisplay.classList.add('overtime');
+      statusBadge.classList.add('overtime');
+      statusBadge.textContent = '⚠️ 已超時';
+      progressBar.style.backgroundColor = 'var(--accent-overtime)';
+    } else if (remainingSeconds === 0) {
+      // 剛好歸零
+      timerDisplay.classList.add('danger');
+      statusBadge.classList.add('danger');
+      statusBadge.textContent = '⏰ 時間到！';
+      progressBar.style.backgroundColor = 'var(--accent-danger)';
+      if (isRunning) document.body.classList.add('time-up-flash');
+    } else if (remainingSeconds <= 10) {
+      // 最後 10 秒倒數
+      timerDisplay.classList.add('danger');
+      statusBadge.classList.add('danger');
+      statusBadge.textContent = '🔥 最後倒數';
+      progressBar.style.backgroundColor = 'var(--accent-danger)';
+    } else if (remainingSeconds <= 30 && totalSeconds > 30) {
+      // 最後 30 秒黃燈提醒
+      timerDisplay.classList.add('warn');
+      statusBadge.classList.add('warn');
+      statusBadge.textContent = '⚡ 剩餘 30 秒';
+      progressBar.style.backgroundColor = 'var(--accent-warn)';
+    } else {
+      // 正常計時
+      progressBar.style.backgroundColor = 'var(--accent-normal)';
+      statusBadge.textContent = isRunning ? '▶ 計時進行中' : '⏸ 準備就緒';
+    }
+  }
+
+  // 開始 / 暫停切換
+  function toggleTimer() {
+    if (isRunning) {
+      clearInterval(timerInterval);
+      isRunning = false;
+      startPauseBtn.textContent = '▶ 繼續計時';
+      startPauseBtn.classList.remove('running');
+      document.body.classList.remove('time-up-flash');
+      updateUI();
+    } else {
+      // 首次點擊啟動 AudioContext 避免瀏覽器阻擋音效
+      if (!audioCtx && soundEnabled) audioCtx = new AudioCtx();
+      isRunning = true;
+      startPauseBtn.textContent = '⏸ 暫停';
+      startPauseBtn.classList.add('running');
+      updateUI();
+
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+
+        // 音效觸發點
+        if (remainingSeconds === 30 && totalSeconds > 30) {
+          playWarnSound();
+        } else if (remainingSeconds <= 5 && remainingSeconds > 0) {
+          playTickSound();
+        } else if (remainingSeconds === 0) {
+          playTimeUpSound();
+          if (!countOvertime) {
+            clearInterval(timerInterval);
+            isRunning = false;
+            startPauseBtn.textContent = '▶ 開始計時';
+            startPauseBtn.classList.remove('running');
+          }
+        }
+
+        updateUI();
+      }, 1000);
+    }
+  }
+
+  // 重置計時器
+  function resetTimer() {
+    clearInterval(timerInterval);
+    isRunning = false;
+    remainingSeconds = totalSeconds;
+    startPauseBtn.textContent = '▶ 開始計時';
+    startPauseBtn.classList.remove('running');
+    updateUI();
+  }
+
+  // 設定新秒數
+  function setDuration(seconds) {
+    totalSeconds = seconds;
+    resetTimer();
+  }
+
+  // 事件監聽
+  startPauseBtn.addEventListener('click', toggleTimer);
+  resetBtn.addEventListener('click', resetTimer);
+
+  presetBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      presetBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      setDuration(parseInt(btn.dataset.sec, 10));
+    });
+  });
+
+  // 音效開關
+  soundToggle.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    soundToggle.textContent = soundEnabled ? '🔊 音效：開' : '🔇 音效：關';
+    if (soundEnabled) playTickSound();
+  });
+
+  // 超時正數開關
+  overtimeToggle.addEventListener('click', () => {
+    countOvertime = !countOvertime;
+    overtimeToggle.textContent = countOvertime ? '⏱️ 超時正數：開' : '⏱️ 超時正數：關';
+  });
+
+  // 全螢幕切換
+  function toggleFullScreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+  fullscreenBtn.addEventListener('click', toggleFullScreen);
+
+  // 自訂時間彈窗操作
+  function openCustomModal() {
+    inputMin.value = Math.floor(totalSeconds / 60);
+    inputSec.value = totalSeconds % 60;
+    customModal.classList.add('show');
+    inputMin.focus();
+  }
+
+  timerDisplay.addEventListener('click', openCustomModal);
+  customTimeBtn.addEventListener('click', openCustomModal);
+  cancelModalBtn.addEventListener('click', () => customModal.classList.remove('show'));
+
+  confirmTimeBtn.addEventListener('click', () => {
+    const m = Math.max(0, parseInt(inputMin.value || 0, 10));
+    const s = Math.max(0, Math.min(59, parseInt(inputSec.value || 0, 10)));
+    const newTotal = m * 60 + s;
+    if (newTotal > 0) {
+      presetBtns.forEach(b => b.classList.remove('active'));
+      setDuration(newTotal);
+    }
+    customModal.classList.remove('show');
+  });
+
+  // 鍵盤快捷鍵（編輯標題或輸入數字時不觸發）
+  document.addEventListener('keydown', (e) => {
+    if (e.target.isContentEditable || e.target.tagName === 'INPUT') return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      toggleTimer();
+    } else if (e.key.toLowerCase() === 'r') {
+      resetTimer();
+    } else if (e.key.toLowerCase() === 'f') {
+      toggleFullScreen();
+    }
+  });
+
+  // 初始化畫面
+  updateUI();
+</script>
+</body>
+</html>
